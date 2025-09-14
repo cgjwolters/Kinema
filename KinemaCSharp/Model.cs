@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices;
-
-namespace KinemaLibCs
+﻿namespace KinemaLibCs
 {
   public partial class Model
   {
