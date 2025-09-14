@@ -90,15 +90,20 @@ void Sequence::writeSequence()
 
   int jntSz = lst.size();
 
+  fwprintf(fd, L"\"");
+
   for (int i = 0; i < jntSz; ++i) {
     auto jnt = lst[i]->getJoint();
     int varCnt = jnt->getVarCnt();
 
     for (int j = 0; j < varCnt; ++j) {
       if (jnt->getFixed(j)) continue;
-      fwprintf(fd, L"%ls-%d;", jnt->getName(), j);
+      fwprintf(fd, L"%ls-%d", jnt->getName(), j);
+      if (i < jntSz && j < varCnt) fwprintf(fd, L",");
     }
   }
+
+  fwprintf(fd, L"\"");
 
   fwprintf(fd, L"\n");
 
@@ -117,7 +122,8 @@ void Sequence::writeSequence()
 
         if (jnt->getIsAngular(j)) posVal *= 180.0/Vec2::Pi;
 
-        fwprintf(fd, L"%.7f;", posVal);
+        fwprintf(fd, L"%.07f", posVal);
+        if (i < jntSz && j < varCnt) fwprintf(fd, L",");
       }
     }
 
