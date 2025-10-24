@@ -82,40 +82,45 @@ bool writeState(FILE* fd, const InoKin::State* st)
   return true;
 }
 
-void Sequence::writeSequence()
+bool Sequence::writeSequence()
 {
-  FILE* fd = fopen("C:\\Users\\Clemens\\Documents\\temp\\StateList.csv","w");
+  FILE* fd;
+  if (fopen_s(&fd, "C:\\Users\\Clemens\\Documents\\temp\\StateList.csv", "w")) {
+    return false;
+  }
 
   const GripList& lst = getModel()->getGripList();
 
   int jntSz = lst.size();
 
-  fwprintf(fd, L"\"");
+//  fwprintf(fd, L"\"");
 
   for (int i = 0; i < jntSz; ++i) {
     auto jnt = lst[i]->getJoint();
     int varCnt = jnt->getVarCnt();
 
     for (int j = 0; j < varCnt; ++j) {
-      if (jnt->getFixed(j)) continue;
+//      if (jnt->getFixed(j)) continue;
       fwprintf(fd, L"%ls-%d", jnt->getName(), j);
+      if (jnt->getFixed(j)) fwprintf(fd, L"*");
       if (i < jntSz && j < varCnt) fwprintf(fd, L",");
     }
   }
 
-  fwprintf(fd, L"\"");
+//  fwprintf(fd, L"\"");
 
   fwprintf(fd, L"\n");
 
   for (int ii = 0; ii < size(); ++ii) {
     State *st = get(ii);
+    st->setTopologyToThis();
 
     for (int i = 0; i < jntSz; ++i) {
       auto jnt = lst[i]->getJoint();
       int varCnt = jnt->getVarCnt();
 
       for (int j = 0; j < varCnt; ++j) {
-        if (jnt->getFixed(j)) continue;
+//        if (jnt->getFixed(j)) continue;
 
         double posVal;
         st->getPos(*jnt, j, posVal);
@@ -130,12 +135,9 @@ void Sequence::writeSequence()
     fwprintf(fd, L"\n");
   }
 
-
-  //for (int i = 0; i < sz; ++i) {
-  //  writeState(fd, get(i));
-  //}
-
   fclose(fd);
+
+  return true;
 }
 
 } // namespace
@@ -177,10 +179,11 @@ InoKin::State* GetStateSequence(void* cppSeq, int index)
 //  seq->writeSequence();
 //}
 
-void WriteSeqSequence(void* cppSeq) {
+bool WriteSeqSequence(void* cppSeq)
+{
   InoKin::Sequence* seq = (InoKin::Sequence*)cppSeq;
 
-  seq->writeSequence();
+  return seq->writeSequence();
 }
 
 // End Interface Section

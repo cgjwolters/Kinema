@@ -392,7 +392,12 @@ void AbstractJoint::setVal(int locIdx, double newVal)
 void AbstractJoint::getVars(bool isFixed, Vector& varVec) const
 {
   for (int i=0; i<varCnt; i++) {
-    if (isFixed == fixedPos[i] && varIdx[i] >= 0) varVec[varIdx[i]] = varPos[i];
+    if (isFixed == fixedPos[i] && varIdx[i] >= 0) {
+      varVec[varIdx[i]] = varPos[i];
+      if (isFixed) {
+        int ii = 10;
+      }
+    }
   }
 }
 
@@ -406,6 +411,10 @@ void AbstractJoint::setVars(bool isFixed, const Vector& varVec)
     if (isFixed == fixedPos[i] && varIdx[i] >= 0) {
       varPos[i] = varVec[varIdx[i]];
       set = true;
+
+      if (isFixed) {
+        int ii = 10;
+      }
     }
   }
 

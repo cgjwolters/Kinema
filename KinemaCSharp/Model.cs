@@ -1,4 +1,6 @@
-﻿namespace KinemaLibCs
+﻿using System.Runtime.InteropServices;
+
+namespace KinemaLibCs
 {
   public partial class Model
   {
@@ -185,8 +187,6 @@
       int iter = 50;
       double []posVec = new double [topo.GetVarSz()];
 
-      posVec[0] = 1; posVec[1] = 2;
-
       if (!topo.SolvePos(50, 1e-5, 1e-5, posVec, ref iter)) return;
 
       Sequence mdlSeq = topo.NewSequence("ModelSequence");
@@ -225,7 +225,7 @@
         jntLeftR.SetVal(0, lpos);
 
         if (!topo.SolvePos(50, 1e-5, 1e-5, posVec, ref iters)) {
-          mdlSeq.AddCurrentTopoState();
+//          mdlSeq.AddCurrentTopoState();
           Logger.WriteMsg("Inconsistent model2!!!");
 
           //          ads_printf(L"\nModel convergeert niet! (lpos=%f)\n", lpos);
@@ -241,7 +241,9 @@
         carrierModel.AdvanceModel(deltapos);
       }
 
-      mdlSeq.WriteSequence();
+      if (!mdlSeq.WriteSequence()) {
+        Logger.Write("Can't write Sequence!!!");
+      }
 
       //int cnt = mdlSeq.GetStateCount();
 

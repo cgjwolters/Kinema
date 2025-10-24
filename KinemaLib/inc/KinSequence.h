@@ -47,7 +47,7 @@ public:
 
   void addCurrentTopoState();
 
-  void writeSequence();
+  bool writeSequence();
 
   friend class Topology;
 };
@@ -68,7 +68,7 @@ extern "C" __declspec(dllexport) InoKin::State* GetStateSequence(void* cppSequen
 
 //extern "C" __declspec(dllexport) void WriteStateSequence(void* cppSequence);
 
-extern "C" __declspec(dllexport) void WriteSeqSequence(void* cppSeq);
+extern "C" __declspec(dllexport) bool WriteSeqSequence(void* cppSeq);
 
 // End Interface Section
 

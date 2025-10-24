@@ -60,10 +60,38 @@ static bool getValue(const Vector& values,
 {
   if (varIdx < 0 || varIdx >= jnt.getVarCnt()) return false;
 
+  static FILE* fd = nullptr;
+
+  if (!fd) fd = fopen("C:\\Users\\Clemens\\Documents\\Temp\\State.csv", "w");
+
   int idx = jnt.getVarIdx(varIdx);
   if (idx < 0 || idx >= values.size()) return false;
 
   varVal = values[idx];
+
+  if (!wcscmp(jnt.getName(), L"JntLeftR0") && varIdx == 0) {
+    fprintf(fd, "S: %f\n", varVal);
+    fflush(fd);
+  }
+
+  return true;
+}
+
+//---------------------------------------------------------------------------
+
+static bool getValue(const Vector& varValues, const Vector& fixedValues,
+  const AbstractJoint& jnt, int varIdx, double& val) {
+  if (varIdx < 0 || varIdx >= jnt.getVarCnt()) return false;
+
+  static FILE* fd = nullptr;
+
+  if (!fd) fd = fopen("C:\\Users\\Clemens\\Documents\\Temp\\State.csv", "w");
+
+  int idx = jnt.getVarIdx(varIdx);
+//  if (idx < 0 || idx >= values.size()) return false;
+
+  if (jnt.getFixed(varIdx)) val = fixedValues[idx];
+  else val = varValues[idx];
 
   return true;
 }
@@ -77,28 +105,28 @@ double State::getVarPos(int idx) const
 
 bool State::getPos(const AbstractJoint& jnt, int varIdx, double& posVal) const
 {
-  return getValue(varPos,jnt,varIdx,posVal);
+  return getValue(varPos,fixedPos,jnt,varIdx,posVal);
 }
 
 //---------------------------------------------------------------------------
 
 bool State::getSpeed(const AbstractJoint& jnt, int varIdx, double& speedVal) const
 {
-  return getValue(varSpeed,jnt,varIdx,speedVal);
+  return getValue(varSpeed,fixedSpeed,jnt,varIdx,speedVal);
 }
 
 //---------------------------------------------------------------------------
 
 bool State::getAccel(const AbstractJoint& jnt, int varIdx, double& accVal) const
 {
-  return getValue(varAccel,jnt,varIdx,accVal);
+  return getValue(varAccel,fixedAccel,jnt,varIdx,accVal);
 }
 
 //---------------------------------------------------------------------------
 
 bool State::getJerk(const AbstractJoint& jnt, int varIdx, double& jerkVal) const
 {
-  return getValue(varJerk,jnt,varIdx,jerkVal);
+  return getValue(varJerk,fixedJerk,jnt,varIdx,jerkVal);
 }
 
 //---------------------------------------------------------------------------

@@ -412,10 +412,20 @@ void Topology::assignVarIndices(LoopList& loopLst)
 
       for (int k=0; k<varCnt; ++k) {
         if (jnt->getVarIdx(k) < 0) {
-          if (jnt->getFixed(k))
-               jnt->setVarIdx(k,fixedSz++);
-          else jnt->setVarIdx(k,varSz++);
+          if (jnt->getFixed(k)) {
+            jnt->setVarIdx(k, fixedSz++);
+          }
+          else {
+            jnt->setVarIdx(k, varSz++);
+          }
         }
+        if (jnt->getFixed(k)) {
+          printf("Joint %ls*, idx: %d, %d\n", jnt->getName(), k, jnt->getVarIdx(k));
+        }
+        else {
+          printf("Joint %ls, idx: %d, %d\n", jnt->getName(), k, jnt->getVarIdx(k));
+        }
+        fflush(stdout);
       }
     }
   }
@@ -810,6 +820,12 @@ bool Topology::getPosVector(Vector& posVec, bool fixed) const
     AbstractJoint *jnt = topoGripLst[i]->getJoint();
 
     if (jnt) jnt->getVars(fixed, posVec);
+
+//    if (fixed && i == 2) {
+    if (!wcscmp(jnt->getName(),L"JntLeftR0")) {
+      printf("%ls, %d, %.5f\n", jnt->getName(), jnt->varIdx[0], jnt->varPos[0]);
+      fflush(stdout);
+    }
   }
 
   return true;
@@ -879,7 +895,7 @@ static void updatePos(Grip& grip)
     trf.preMultWith(grip.getJoint()->getPos());
     trf.preMultWith(grip.getInvPos2());
 
-    grip.getBody2()->setPos(trf);
+    body2->setPos(trf);
   }
   else {
     Trf3 trf(body2->getPos());
@@ -888,7 +904,7 @@ static void updatePos(Grip& grip)
     trf.preMultWith(grip.getJoint()->getInvPos());
     trf.preMultWith(grip.getInvPos1());
 
-    grip.getBody1()->setPos(trf);
+    body1->setPos(trf);
   }
 }
 

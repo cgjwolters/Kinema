@@ -57,9 +57,9 @@ namespace KinemaLibCs
       return stateList[index];
     }
 
-    public void WriteSequence()
+    public bool WriteSequence()
     {
-      WriteSeqSequence(cppSequence);
+      return WriteSeqSequence(cppSequence);
     }
 
     // Interface Section
